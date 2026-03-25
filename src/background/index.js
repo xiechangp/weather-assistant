@@ -21,6 +21,10 @@ chrome.runtime.onConnect.addListener((port) => {
     });
 
     port.onDisconnect.addListener(() => {
+      if (chrome.runtime.lastError) {
+        // 读取一遍 lastError 就可以告诉 Chrome 此异常已捕获，从而消除面板的 "Unchecked runtime.lastError" 警告
+        const _err = chrome.runtime.lastError;
+      }
       console.log("Chat port disconnected");
     });
   }

@@ -99,12 +99,6 @@
 import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue';
 import { marked } from 'marked';
 
-// Configure marked
-marked.setOptions({
-  breaks: true,
-  gfm: true
-});
-
 const emit = defineEmits(['close', 'open-settings', 'mousedown']);
 
 // Size management
@@ -135,7 +129,12 @@ let port = null;
 
 const renderMarkdown = (text) => {
   if (!text) return '';
-  return marked.parse(text);
+  try {
+    return marked.parse(String(text), { breaks: true, gfm: true });
+  } catch (e) {
+    console.error("Markdown parse error:", e);
+    return String(text);
+  }
 };
 
 const scrollToBottom = () => {
@@ -189,7 +188,11 @@ const connectPort = () => {
   });
 
   port.onDisconnect.addListener(() => {
-    console.warn("Port disconnected, trying to reconnect...");
+    if (chrome.runtime.lastError) {
+      const _err = chrome.runtime.lastError;
+    }
+    // Service Worker 在 V3 机制下正常休眠时会断开，此时不需要报 warning 吓唬用户
+    console.log("Port disconnected (Worker sleep), will reconnect dynamically.");
     port = null;
   });
 };
