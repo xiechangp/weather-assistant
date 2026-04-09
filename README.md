@@ -1,122 +1,77 @@
-# 🌤️ 智能天气与穿搭助手 (CLI 核心版)
+# 🌤️ 智能天气与穿搭助手 (Chrome 悬浮插件版)
 
-基于命令行的智能 Agent，使用 DeepSeek 大模型 + MCP 工具调用，实现实时或未来天气查询与个性化细腻穿搭建议。
+将此前基于 Python CLI 的架构完美蜕变为一款**沉浸式跨网页的全域智能管家**。利用 Manifest V3 的架构规范，在任意网页注入由 Vue 3 驱动的无边框悬浮球。
 
 ## ✨ 核心特性
 
-- **🌍 全天候全覆盖**：接入 OpenWeatherMap Geocoding API，自动精准识别全国 2800+ 市、区、县、镇级地名。
-- **🧠 强大多轮推理**：支持复杂的多地、多日期并发查询。如"明天深圳会下雨吗，后天大后天怎样？" Agent 可自行规划多次工具调用并汇总结果。
-- **🎨 极致终端美学**：借助 `Rich` 库打造圆角边框与精美内边距，内容深度融合纯正 Markdown 渲染与 Emoji 点缀，重点一目了然。
+- **🌍 网页级沉浸体感**：告别终端和控制台。在你看任意网页（百度、掘金、GitHub 等）时，插件会自动在屏幕右下角注入气泡，丝毫不干扰你的原有浏览路径。
+- **⚙️ Shadow DOM 护体**：采用纯粹的 Web Components Shadow Root 技术包裹 Vue3 与 Tailwind CSS 样式，**100% 绝对隔离**，绝不会因宿主网页的字号乱缩放而"巨大化"，你的小组件永远精致。
+- **🎛️ 顺滑手感与通用拖拽**：无论是闲置的悬浮球、还是打开后的主面板，亦或是偏好设置框，均可**任意拖拽**。松开鼠标后具有智能**贴边吸附**反馈。
+- **📏 三档尺寸无缝切换**：对话舱预设 S / M / L 灵活尺寸布局，点选即可平滑展开，再也没有原生 CSS 调节带来的失控感。
+- **🧠 纯血统全端推理**：不再依赖后端的 Python 环境！所有的 Geocoding 请求、OpenWeatherMap 组装、基于 DeepSeek 的流式对话（SSE Chunk / Function Calling）均由插件底层的 **Service Worker (Background js)** 接管。
 
-## 🛠️ 技术栈
+## 🛠️ 技术栈演进
 
-- **Python 3.10+**
-- **DeepSeek API** - 意图识别与自然语言生成（支持 Function Calling）
-- **FastMCP** - Model Context Protocol 标准化工具定义
-- **OpenWeatherMap API** - 天气与地理坐标数据源
-- **Rich** - 终端富文本美化输出
+- 面板响应核心：**Vue 3**
+- 极速原子级样式：**Tailwind CSS**（搭配 postcss-rem-to-pixel 防止 rem 倍率污染）
+- 模块流式解析：**Marked.js**
+- 打包构建引擎：**Vite** (底层魔改 Rollup 分口输出 `content.js` 与 `background.js`)
 
-## 🚀 快速开始
+## 🚀 本地开发与体验指南
 
-### 1. 创建并激活虚拟环境
+由于本作架构调整为浏览器扩展插件模式，无需任何后端环境（只要拥有现代浏览器）：
 
-```bash
-# 创建虚拟环境
-python -m venv .venv
+### 1. 依赖安装并打包
 
-# 激活虚拟环境 (Windows PowerShell)
-.venv\Scripts\Activate.ps1
-
-# 激活虚拟环境 (Linux/macOS)
-source .venv/bin/activate
-```
-
-### 2. 安装依赖
+确保你已安装了 Node.js 环境（推荐 Node v18+）。
 
 ```bash
-pip install -r requirements.txt
+# 激活到此项目目录后，安装必要的前端依赖
+npm install
+
+# 使用 Vite 极速构建出生产环境所需的 dist 包
+npm run build
 ```
 
-### 3. 配置 API Key
+### 2. Chrome 安装插件
 
-复制环境变量模板并填入你的 API Key：
+1. 打开浏览器并进入：`chrome://extensions/`
+2. 开启页面右上角的 **[开发者模式]**
+3. 点击左上角的 **[加载已解压的扩展程序]**
+4. 选择我们刚刚生成的那个名为 `dist/` 的文件夹！
 
-```bash
-cp .env.example .env
-```
+### 3. 测试与起飞
 
-编辑 `.env` 文件：
-- `DEEPSEEK_API_KEY` - 从 [DeepSeek 平台](https://platform.deepseek.com/) 获取
-- `OPENWEATHER_API_KEY` - 从 [OpenWeatherMap](https://openweathermap.org/api) 免费注册获取
+1. 随便新建或刷新一个除了新标签页以外的正常外部网页（比如 `https://www.baidu.com` ）。
+2. 在该网页内右下角出现悬浮球后，首次点击要求你录入大模型的 Key，所有配置将安全地保存在 `chrome.storage.local` 下。
+3. 输入："我后天要回老家桂林，我在深圳穿短袖，回老家要加衣服吗"，等待奇迹生还！
 
-### 4. 运行程序
-
-```bash
-python main.py
-```
-
-## 💡 使用示例
-
-支持极为复杂的穿搭场景询问：
-
-```text
-You > 我后天要回老家桂林，我在深圳穿短袖，回老家要加衣服吗
-  🤔 思考中...
-  🌍 正在查询 深圳 后天的天气...
-  🌍 正在查询 桂林 后天的天气...
-  ✍️ 正在生成回复...
-
-✨ Assistant
-🌍 深圳与桂林后天天气对比
-
-深圳后天天气概况：
- • 🌡️ 温度：约24°C ~ 29°C
- • 🌬️ 风力：微风
- • 💧 湿度：舒适
- • ☀️ 天气状况：晴朗
-
-桂林后天天气概况：
- • 🌡️ 温度：约15°C ~ 22°C（明显低于深圳）
- • 🌬️ 风力：微风
- • 💧 湿度：较高，体感偏凉
- • 🌧️ 天气状况：阴有小雨
-
-👕 穿搭建议对比与行程指南
-
- 深圳出发时：
- • 在深圳穿短袖完全没问题，天气依然很温暖。
-
- 抵达桂林后（必须加衣服！）：
- • 外套：桂林温度下降明显，且有小雨，务必带上一件防风防水的**薄风衣**或**夹克**。
- • 内搭：可以把短袖换成**长袖T恤**或**薄毛衣**。
- • 下装：长裤（如休闲裤或牛仔裤）。
- • 鞋袜：建议穿**防水**的休闲鞋或短靴，避免鞋子被雨水打湿。
-
-🚶 出行贴士
-
- > 1. 🌂 必备雨具：桂林后天有雨，出门一定要随身携带雨伞。
- > 2. 🤒 预防感冒：两地温差接近10度，在高铁或飞机上、以及刚出站时一定要及时添衣！
-
-祝你平安顺利回到桂林老家！😊
-```
-
-## 📁 项目结构
+## 📁 目录蓝图 (MV3 注入规范)
 
 ```text
 weather-assistant/
-├── main.py              # 入口文件，界面的 Rich 渲染与对话循环
-├── agent.py             # 核心 Agent：系统提示词、工具调度循环机制
-├── mcp_server/
-│   ├── __init__.py
-│   └── weather_tool.py  # MCP 工具：封装 Geocoding 及天气 API
-├── requirements.txt
-├── .env.example
-├── .gitignore
-└── README.md
+├── src/
+│   ├── App.vue             # 总装调度、拖拽监听器与吸附算法核心
+│   ├── style.css           # 包含 Tailwind 初始化及原生样式表
+│   ├── components/         # 可通用的微组件模块
+│   │   ├── FloatingBall.vue
+│   │   ├── ChatPanel.vue
+│   │   └── Settings.vue
+│   ├── background/         # 【Service Worker】运行于浏览器后台暗格
+│   │   ├── index.js        # 长连接通道
+│   │   ├── agent_logic.js  # DeepSeek AI 核心提示词与编排逻辑
+│   │   └── weather_tool.js # OpenWeather 数据清洗调度器
+│   └── content/            # 【Content Script】注入网页
+│       └── main.js         # 将 Web 实例拉进刚创建的 Shadow DOM 内
+├── public/
+│   └── manifest.json       # 标准 Chrome V3 清单配置入口
+├── postcss.config.js       # (超精髓：用于自动转换 rem 为 px 的配置)
+├── vite.config.js          
+└── package.json            
 ```
 
-## ⌨️ 快捷命令
+## ⌨️ 异常诊断提示
 
-- 输入 `exit` 或 `quit` 优雅退出
-- 输入 `reset` 重置当前上下文对话记忆
-- 按 `Ctrl+C` 强制退出
+如有功能未响应，请记得由于这属于网页内嵌技术，每次改动 `background` 或 `content script` 构建完毕后，必须：
+1. 回到 `chrome://extensions/` 刷新该插件缓存
+2. 强制刷新 (`F5` / `Ctrl+R`) 该载体宿主网页！

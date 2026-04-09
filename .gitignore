@@ -1,11 +1,8 @@
 # Environments
 .env
 .venv
-env/
-venv/
-ENV/
-env.bak/
-venv.bak/
+node_modules/
+dist/
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
@@ -31,6 +28,9 @@ Thumbs.db
 .fastmcp/
 
 # Distribution / packaging
-dist/
 build/
 *.egg-info/
+
+# ----- Extension specific -----
+public/manifest.json
+archive_cli/
